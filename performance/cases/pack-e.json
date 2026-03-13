@@ -1,0 +1,110 @@
+{
+	"defaults": {
+		"pack": "pack-e",
+		"payload_mode": "prompt",
+		"workflow_uuid_env": "WF1_WORKFLOW_UUID",
+		"response_path": "response",
+		"judge": {
+			"enabled": true,
+			"threshold": 0.7,
+			"criteria": "Judge whether the actual output correctly answers the prompt and includes the required fields listed in expected_output. Do not penalize extra fields or additional context beyond the requirements.",
+			"evaluation_steps": [
+				"Check that the answer addresses the user request.",
+				"Verify required fields or entities listed in expected_output are present.",
+				"Penalize missing fields, incorrect entities, or contradictions. Do not penalize extra fields."
+			]
+		}
+	},
+	"cases": [
+		{
+			"id": "PE-01",
+			"tags": ["pack-e", "vacation"],
+			"prompt": "How many vacation days does John Doe have?",
+			"expected_output": "Answer must reference John Doe and state his vacation days balance/count."
+		},
+		{
+			"id": "PE-02",
+			"tags": ["pack-e", "claims"],
+			"prompt": "What claims has jane.smith@scb.co.th submitted?",
+			"expected_output": "Answer must include claims submitted by jane.smith@scb.co.th and include claim_type, amount, and status. Explicitly printing the email is optional."
+		},
+		{
+			"id": "PE-03",
+			"tags": ["pack-e", "directory"],
+			"prompt": "Who works in Engineering?",
+			"expected_output": "Answer must filter ORG_NM='Engineering' and list employee names. Extra fields (email, title, etc.) are allowed."
+		},
+		{
+			"id": "PE-04",
+			"tags": ["pack-e", "directory"],
+			"prompt": "What is the job title for john.doe@scb.co.th?",
+			"expected_output": "Answer must return the job title for john.doe@scb.co.th; email/title fields are acceptable."
+		},
+		{
+			"id": "PE-05",
+			"tags": ["pack-e", "finance", "claims"],
+			"prompt": "Show me all Finance employees with approved claims.",
+			"expected_output": "Answer should include only Finance employees with Approved claims; if none exist, it should state that clearly."
+		},
+		{
+			"id": "PE-06",
+			"tags": ["pack-e", "engineering", "vacation"],
+			"prompt": "Which Engineering employees have less than 10 vacation days?",
+			"expected_output": "Answer must filter Engineering and compare vacation days numerically (<10)."
+		},
+		{
+			"id": "PE-07",
+			"tags": ["pack-e", "analytics"],
+			"prompt": "What is the average vacation balance across all employees?",
+			"expected_output": "Answer should state the average vacation balance across all employees in natural language and include a numeric average value (approximate is fine)."
+		},
+		{
+			"id": "PE-08",
+			"tags": ["pack-e", "analytics"],
+			"prompt": "How many claims have been submitted by type?",
+			"expected_output": "Answer should list claim counts by type (Medical, Wellness, Dental, Vision, Education). Numeric values may vary; include counts."
+		},
+		{
+			"id": "PE-09",
+			"tags": ["pack-e", "analytics"],
+			"prompt": "What is the total amount of approved medical claims?",
+			"expected_output": "Answer should state the total amount of approved medical claims and include a numeric total (approximate is fine)."
+		},
+		{
+			"id": "PE-10",
+			"tags": ["pack-e", "analytics"],
+			"prompt": "Which department has the most employees? Show me all employees from that department",
+			"expected_output": "Answer should identify the department with the most employees and list the employees from that department. Include employee names; email/title are optional."
+		},
+		{
+			"id": "PE-11",
+			"tags": ["pack-e", "analytics"],
+			"prompt": "Show me the top 5 employees by total claim amount.",
+			"expected_output": "Answer should list the top 5 employees by total claim amount in descending order and include numeric totals (approximate is fine)."
+		},
+		{
+			"id": "PE-12",
+			"tags": ["pack-e", "analytics"],
+			"prompt": "Compare average sick leave balances across departments. To each department attach Employee with hight sick leave balance",
+			"expected_output": "Answer should compare average sick leave per department and include, for each department, the employee with the highest sick leave balance (name and/or email). Numeric values may be approximate."
+		},
+		{
+			"id": "PE-13",
+			"tags": ["pack-e", "onboarding"],
+			"prompt": "Check onboarding status for john.doe@scb.co.th",
+			"expected_output": "Answer should provide onboarding status for John Doe, including verification, leave/claims status, and a summary/action items (action items optional)."
+		},
+		{
+			"id": "PE-14",
+			"tags": ["pack-e", "onboarding"],
+			"prompt": "Which employees are missing timeoff records?",
+			"expected_output": "Answer should list employees missing timeoff records, or state that none are missing."
+		},
+		{
+			"id": "PE-15",
+			"tags": ["pack-e", "engineering", "vacation"],
+			"prompt": "how many vacation days is each employee from Engineering organization entitled to? Name each employee in that department and his vacation leave entitlement",
+			"expected_output": "Answer should list each Engineering employee and their vacation leave entitlement; include names with numeric balances."
+		}
+	]
+}

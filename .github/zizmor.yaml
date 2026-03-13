@@ -1,0 +1,5 @@
+---
+rules:
+  concurrency-limits:
+    ignore:
+      - run-sanity.yaml

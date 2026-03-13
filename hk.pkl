@@ -1,0 +1,106 @@
+amends "package://github.com/jdx/hk/releases/download/v1.38.0/hk@1.38.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v1.38.0/hk@1.38.0#/Builtins.pkl"
+
+fail_fast = false
+
+local python = new Mapping<String, Step> {
+  ["ruff_format"] = Builtins.ruff_format
+  ["ruff"] {
+    glob = List("**/*.py", "**/*.pyi")
+    check = "ruff check --force-exclude {{ files }}"
+    // check_diff = "ruff check --force-exclude --diff {{ files }}"
+    fix = "ruff check --force-exclude --fix {{ files }}"
+  }
+  ["mypy"] = Builtins.mypy
+  ["ty"] = Builtins.ty
+  ["pyrefly"] {
+    glob = List("**/*.py")
+    check = "pyrefly check --summary=none {{ files }}"
+  }
+}
+
+local nix = new Mapping<String, Step> {
+  ["nil"] = Builtins.nil
+  ["deadnix"] = Builtins.deadnix
+  ["nixfmt"] = Builtins.nix_fmt
+  ["nixf_diagnose"] = Builtins.nixf_diagnose
+}
+
+local github = new Mapping<String, Step> {
+  ["actionlint"] = Builtins.actionlint
+  ["ghalint_action"] = Builtins.ghalint_action
+  ["ghalint_workflow"] = Builtins.ghalint_workflow
+  ["pinact"] = Builtins.pinact
+  ["zizmor"] {
+    glob =
+      List(
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+        ".github/dependabot.yml",
+        "**/action.yml",
+        "**/action.yaml",
+      )
+    fix =
+      "zizmor --no-progress --fix=all --persona=auditor --quiet --no-online-audits {{ files }} 2>&1"
+  }
+}
+
+local shell = new Mapping<String, Step> {
+  ["shellcheck"] = Builtins.shellcheck
+  ["shfmt"] = Builtins.shfmt
+}
+
+local misc = new Mapping<String, Step> {
+  ["yamllint"] = Builtins.yamllint
+  ["pkl"] = Builtins.pkl
+  ["pkl_format"] = Builtins.pkl_format
+  ["just"] {
+    glob = List("**/justfile", "**/*.just")
+    stdin = "{{ files_list | join(sep='\n') }}"
+    fix = "xargs -d'\n' -I {} -- just --fmt --unstable --justfile {}"
+  }
+  ["hclfmt"] = Builtins.hclfmt
+  ["byte_order_marker"] = Builtins.byte_order_marker
+  ["check_executables_have_shebangs"] = Builtins.check_executables_have_shebangs
+  ["check_merge_conflict"] = Builtins.check_merge_conflict
+  ["check_symlinks"] = Builtins.check_symlinks
+  ["fix_smart_quotes"] = Builtins.fix_smart_quotes
+  // ["jq"] = Builtins.jq
+  // ["markdown_lint"] = Builtins.markdown_lint
+  ["mixed_line_ending"] = Builtins.mixed_line_ending
+  ["taplo"] = Builtins.taplo
+  ["taplo_format"] = Builtins.taplo_format
+  ["tombi"] = Builtins.tombi
+  ["typos"] = Builtins.typos
+  ["yamlfmt"] = Builtins.yamlfmt
+  ["mdformat"] {
+    glob = "*.md"
+    check = "mdformat --check {{ files }}"
+    fix = "mdformat {{ files }}"
+  }
+  ["biome"] = Builtins.biome
+}
+
+local linters = new Mapping<String, Step> {
+  ...misc
+  ...shell
+  ...github
+  ...nix
+  ...python
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true // automatically modify files with available linter fixes
+    stash = "git" // stashes unstaged changes while running fix steps
+    steps = linters
+  }
+  // "fix" and "check" are special steps for `hk fix` and `hk check` commands
+  ["fix"] {
+    fix = true
+    steps = linters
+  }
+  ["check"] {
+    steps = linters
+  }
+}

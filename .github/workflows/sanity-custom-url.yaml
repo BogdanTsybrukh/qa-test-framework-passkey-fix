@@ -1,0 +1,71 @@
+---
+name: Sanity Custom URL
+run-name: "Sanity Custom URL - ${{ inputs.base_url }} - ${{ inputs.rest_url }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Full Frontend URL (e.g., https://app.example.com)'
+        required: true
+        type: string
+      rest_url:
+        description: 'Full Backend REST URL (e.g., https://api.example.com/v2.5)'
+        required: true
+        type: string
+      dataplane_domain:
+        description: 'Opaque Dataplane Domain'
+        required: false
+        type: string
+      user_1:
+        description: 'User 1 (format: username;password;passkey)'
+        required: false
+        type: string
+      user_2:
+        description: 'User 2 (format: username;password;passkey)'
+        required: false
+        type: string
+      user_3:
+        description: 'User 3 (format: username;password;passkey)'
+        required: false
+        type: string
+      rerun_enabled:
+        description: 'Rerun failed tests (only if < 5 failures)?'
+        required: true
+        type: boolean
+        default: true
+
+permissions: {}
+
+# allow only one run per PR or branch
+# - for PRs, when a new run is triggered the current run will be cancelled.
+# - for commits to branches, new runs will be queued.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  sanity:
+    uses: ./.github/workflows/run-sanity.yaml
+    permissions:
+      contents: read
+    with:
+      allure_project_id: sanity-custom-url
+      base_url: ${{ inputs.base_url }}
+      rest_url: ${{ inputs.rest_url }}
+      dataplane_domain: ${{ inputs.dataplane_domain }}
+      user_1: ${{ inputs.user_1 }}
+      user_2: ${{ inputs.user_2 }}
+      user_3: ${{ inputs.user_3 }}
+      rerun_enabled: ${{ inputs.rerun_enabled }}
+    secrets:
+      TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+      AZURE_CREDS: ${{ secrets.AZURE_CREDS }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      AZUREAI_API_KEY: ${{ secrets.AZUREAI_API_KEY }}
+      AZUREAI_API_KEY_DEMO: ${{ secrets.AZUREAI_API_KEY_DEMO }}
+      AZURE_LLM_SERVICE_API_KEY: ${{ secrets.AZURE_LLM_SERVICE_API_KEY }}
+      POSTGRES_DB_PASS: ${{ secrets.POSTGRES_DB_PASS }}
+      DATASET_S3_ACCESS_KEY: ${{ secrets.DATASET_S3_ACCESS_KEY }}
+      DATASET_S3_SECRET_KEY: ${{ secrets.DATASET_S3_SECRET_KEY }}
+      DATASET_AZURE_STORAGE_CONNECTION_STRING: ${{ secrets.DATASET_AZURE_STORAGE_CONNECTION_STRING }}

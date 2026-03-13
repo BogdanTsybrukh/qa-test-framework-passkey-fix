@@ -1,0 +1,7 @@
+[lint]
+[lint.rules]
+tables-out-of-order = "off"
+
+[schema]
+enabled = true
+strict = false

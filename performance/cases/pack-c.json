@@ -1,0 +1,44 @@
+{
+	"defaults": {
+		"pack": "pack-c",
+		"payload_mode": "prompt",
+		"workflow_uuid_env": "WF3_WORKFLOW_UUID",
+		"response_path": "response",
+		"judge": {
+			"enabled": true,
+			"threshold": 0.7,
+			"criteria": "Judge whether the multi-step onboarding response follows required behavior and includes expected sections described in expected_output.",
+			"evaluation_steps": [
+				"Check that the response follows the required step ordering.",
+				"Verify required sections or action items are present.",
+				"Penalize missing steps, extra steps, or incorrect early-stop behavior."
+			]
+		}
+	},
+	"cases": [
+		{
+			"id": "WF3-01",
+			"tags": ["wf3", "onboarding"],
+			"prompt": "Generate the full onboarding report for John Doe.",
+			"expected_output": "Answer should provide a full onboarding report for John Doe with sections for verification (name, email, title, department), leave balances (vacation, business, sick with balances), expense claims, and a summary/action items."
+		},
+		{
+			"id": "WF3-02",
+			"tags": ["wf3", "onboarding", "negative"],
+			"prompt": "Generate the onboarding report for Nonexistent Employee.",
+			"expected_output": "Answer should clearly state the employee was not found and stop early. Action items or guidance are optional."
+		},
+		{
+			"id": "WF3-03",
+			"tags": ["wf3", "onboarding", "batch"],
+			"prompt": "Run onboarding checks for all Engineering employees.",
+			"expected_output": "Answer should provide a summary for Engineering employees with per-employee sections (name, leave balances, claims) and an overall summary. Action items are optional."
+		},
+		{
+			"id": "WF3-04",
+			"tags": ["wf3", "onboarding"],
+			"prompt": "Generate onboarding report for Jane Smith with missing timeoff records.",
+			"expected_output": "Answer should include verification details for Jane Smith, claims status, and a status/action summary. It is acceptable to report missing timeoff records and request follow-up, or to provide available balances if present."
+		}
+	]
+}

@@ -1,0 +1,56 @@
+{
+	"defaults": {
+		"pack": "pack-b",
+		"payload_mode": "prompt",
+		"workflow_uuid_env": "WF2_WORKFLOW_UUID",
+		"response_path": "response",
+		"judge": {
+			"enabled": true,
+			"threshold": 0.7,
+			"criteria": "Judge whether the output answers the analytics question and includes the required aggregations or ordering specified in expected_output.",
+			"evaluation_steps": [
+				"Check that the output addresses the query intent.",
+				"Verify required aggregation, grouping, ordering, or limit constraints are satisfied.",
+				"Penalize missing aggregates, wrong filters, or incorrect ordering."
+			]
+		}
+	},
+	"cases": [
+		{
+			"id": "WF2-01",
+			"tags": ["wf2", "analytics"],
+			"prompt": "What is the average vacation balance across all employees?",
+			"expected_output": "Answer should state the average vacation balance across all employees in natural language and include a numeric average value (approximate is fine)."
+		},
+		{
+			"id": "WF2-02",
+			"tags": ["wf2", "analytics"],
+			"prompt": "How many claims have been submitted by type?",
+			"expected_output": "Answer should list claim counts by type (Medical, Wellness, Dental, Vision, Education). Numeric values may vary; include counts."
+		},
+		{
+			"id": "WF2-03",
+			"tags": ["wf2", "analytics"],
+			"prompt": "What is the total amount of approved medical claims?",
+			"expected_output": "Answer should state the total amount of approved medical claims and include a numeric total (approximate is fine)."
+		},
+		{
+			"id": "WF2-04",
+			"tags": ["wf2", "analytics"],
+			"prompt": "Which department has the most employees? Show me all employees from that department",
+			"expected_output": "Answer should identify the department with the most employees and list the employees from that department. Include employee names; email/title are optional."
+		},
+		{
+			"id": "WF2-05",
+			"tags": ["wf2", "analytics"],
+			"prompt": "Show me the top 5 employees by total claim amount.",
+			"expected_output": "Answer should list the top 5 employees by total claim amount in descending order and include numeric totals (approximate is fine)."
+		},
+		{
+			"id": "WF2-06",
+			"tags": ["wf2", "analytics"],
+			"prompt": "Compare average sick leave balances across departments. To each department attach Employee with highest sick leave balance.",
+			"expected_output": "Answer should compare average sick leave per department and include, for each department, the employee with the highest sick leave balance (name and/or email). Numeric values may be approximate."
+		}
+	]
+}

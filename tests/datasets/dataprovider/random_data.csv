@@ -1,0 +1,6 @@
+Id,FirstName,LastName,Age,Email,Phone,Country,SignupDate,Balance,IsActive
+1,Catalin,Bogatoiu,31,catalin.bogatoiu@example.com,+40-721-000-001,Romania,2023-01-15,1234.56,True
+2,Stefan,Ionescu,28,stefan.ionescu@example.com,+40-722-000-002,Romania,2022-07-22,9876.54,False
+3,Ilie,Popescu,35,ilie.popescu@example.com,+40-723-000-003,Romania,2021-11-30,452.10,True
+4,Alex,Matei,42,alex.matei@example.com,+44-7500-123456,United Kingdom,2020-05-18,305.00,True
+5,Andreea,Georgescu,29,andreea.georgescu@example.com,+33-612-345678,France,2023-08-01,1500.00,False

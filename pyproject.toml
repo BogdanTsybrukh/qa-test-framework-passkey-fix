@@ -1,0 +1,121 @@
+[project]
+name = "qa-test-framework"
+version = "0.1.0"
+description = "E2E + API Test Automation Framework with Playwright"
+readme = "README.md"
+requires-python = "==3.14.*"
+dependencies = [
+  "allure-pytest>=2.15.3",
+  "fastapi>=0.135.1",
+  "opaque>=2.6.0",
+  "playwright==1.57.0",         # keep in sync with nixpkgs
+  "pydantic>=2.12.5",
+  "pytest>=9.0.2",
+  "pytest-rerunfailures>=16.1",
+  "pytest-xdist>=3.8.0",
+  "python-dotenv>=1.2.2",
+  "requests>=2.32.5",
+]
+
+[dependency-groups]
+dev = [
+  "deepeval>=3.8.9",
+  "mypy>=1.19.1",
+  "pyrefly>=0.56.0",
+  "ruff>=0.15.6",
+  "ty>=0.0.22",
+  "types-requests>=2.32.4.20260107",
+]
+
+[tool.uv.sources]
+opaque = { path = "sdk/opaque-2.6.0-py3-none-any.whl" }
+
+[build-system]
+build-backend = "uv_build"
+requires = ["uv_build"]
+
+[tool.pytest]
+strict = true
+addopts = [
+  "--import-mode=importlib",
+  "--verbose",
+  "--tb=short",
+  "--alluredir=reports/allure",
+  "--clean-alluredir",
+]
+
+markers = [
+  "ui: UI tests using Playwright",
+  "api: API tests using requests",
+  "smoke: Smoke tests",
+  "sanity: Sanity tests",
+  "regression: Regression tests",
+  "slow: Slow running tests",
+  "security: Security-related tests",
+  "negative: Negative test scenarios",
+  "opaque_sdk: Tests for Opaque SDK functionality",
+  "performance: Tests for performance evaluation",
+  "stress: Stress tests",
+  "redaction_service: Tests for Redaction Service functionality",
+  "agentic_workflow: Tests for Agentic Workflow integration",
+  "roundtrip: Tests for redact/unredact roundtrip validation",
+  "concurrent: Tests for concurrent request handling",
+  "large_file: Tests for large file processing",
+  "guardrails: Tests for guardrails functionality in workflows",
+]
+
+[tool.ruff]
+line-length = 130
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "ANN401",  # any-type: Checks that function arguments are annotated with a more specific type than Any.
+  "BLE001",  # blind-except: Checks for except clauses that catch all exceptions. This includes except BaseException and except Exception.
+  "C901",    # complex-structure: Checks for functions with a high McCabe complexity.
+  "COM812",  # missing-trailing-comma: Derived from the flake8-commas linter. Disabled in favor of the formatter.
+  "D",       # pydocstyle
+  "E501",    # line-too-long: Checks for lines that exceed the specified maximum character length.
+  "E722",    # bare-except: Checks for bare except catches in try-except statements.
+  "PLR0911", # too-many-return-statements: Checks for functions or methods with too many return statements.
+  "PLR0912", # too-many-branches: Checks for functions or methods with too many branches.
+  "PLR0913", # too-many-arguments: Checks for function definitions that include too many arguments.
+  "PLR0915", # too-many-statements: Checks for functions or methods with too many statements.
+  "PLR2004", # magic-value-comparison: Checks for the use of unnamed numerical constants ("magic") values in comparisons.
+  "PLW0603", # global-statement: Checks for the use of global statements to update identifiers.
+  "PT012",   # pytest-raises-with-multiple-statements: Checks for pytest.raises context managers with multiple statements.
+  "RUF001",  # ambiguous-unicode-character-string: Checks for ambiguous Unicode characters in strings.
+  "S101",    # assert: Checks for uses of the assert keyword.
+  "S105",    # hardcoded-password-string: Checks for potential uses of hardcoded passwords in strings.
+  "S110",    # try-except-pass: Checks for uses of the try-except-pass pattern.
+  "S112",    # try-except-continue: Checks for uses of the try-except-continue pattern.
+  "S311",    # suspicious-non-cryptographic-random-usage: Checks for uses of cryptographically weak pseudo-random number generators.
+  "T201",    # print: Checks for print statements.
+  "TC001",   # typing-only-first-party-import: Checks for first-party imports that are only used for type annotations, but aren't defined in a type-checking block.
+  "TC002",   # typing-only-third-party-import: Checks for third-party imports that are only used for type annotations, but aren't defined in a type-checking block.
+  "TC003",   # typing-only-standard-library-import: Checks for standard library imports that are only used for type annotations, but aren't defined in a type-checking block.
+  "TRY002",  # raise-vanilla-class: Checks for code that raises Exception or BaseException directly.
+  "TRY301",  # raise-within-try: Checks for raise statements within try blocks. The only raises caught are those that throw exceptions caught by the try statement itself.
+]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+
+[tool.pyrefly]
+search-path = ["."]
+project-includes = ["src/**/*.py", "tests/**/*.py"]
+
+[tool.ty.terminal]
+error-on-warning = true # Error if ty emits any warning-level diagnostics.
+
+[tool.mypy]
+strict = true # Enable all optional error checking flags. You can see the list of flags enabled by strict mode in the full mypy --help output.
+disable_error_code = [ # Allows disabling one or multiple error codes globally.
+  "no-untyped-call",   # Disallows calling functions without type annotations from functions with type annotations.
+  "untyped-decorator", # Reports an error whenever a function with type annotations is decorated with a decorator without annotations.
+]
+disallow_any_unimported = true # Disallows usage of types that come from unfollowed imports (anything imported from an unfollowed import is automatically given a type of Any).
+follow_untyped_imports = true # Makes mypy analyze imports from installed packages even if missing a py.typed marker or stubs.
+warn_unreachable = true # Shows a warning when encountering any code inferred to be unreachable or redundant after performing type analysis.
+pretty = true # Use visually nicer output in error messages: use soft word wrap, show source code snippets, and show error location markers.
+show_error_code_links = true # Shows documentation link to corresponding error code.

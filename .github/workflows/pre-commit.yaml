@@ -1,0 +1,48 @@
+---
+name: pre-commit
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions: {}
+
+# allow only one run per PR or branch
+# - for PRs, when a new run is triggered the current run will be cancelled.
+# - for commits to branches, new runs will be queued.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pre-commit:
+    name: pre-commit
+    timeout-minutes: 3
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Setup Devshell
+        uses: opaque-systems/actions/.github/actions/setup-devshell@638ca081f19bf6000cf39b9f45d01de3da4e9343 # main # zizmor: ignore[stale-action-refs]
+        env:
+          DEVSHELL: default # omit `playwright`, it's not needed here
+
+      - run: hk fix --all --no-stage
+        timeout-minutes: 1 # make sure the checks don't take too long to run
+
+      - name: Fail on changes
+        run: |
+          git restore --staged .
+          git diff --exit-code || (\
+            echo '##########################################' && \
+            echo '# something changed after git hooks ran, #' && \
+            echo '# exiting with error ...                 #' && \
+            echo '##########################################' && \
+            exit 1)

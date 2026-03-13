@@ -1,0 +1,56 @@
+{
+	"defaults": {
+		"pack": "pack-a",
+		"payload_mode": "prompt",
+		"workflow_uuid_env": "WF1_WORKFLOW_UUID",
+		"response_path": "response",
+		"judge": {
+			"enabled": true,
+			"threshold": 0.7,
+			"criteria": "Judge whether the actual output correctly answers the prompt and includes the required fields listed in expected_output. Do not penalize extra fields or additional context beyond the requirements.",
+			"evaluation_steps": [
+				"Check that the answer addresses the user request.",
+				"Verify required fields or entities listed in expected_output are present.",
+				"Penalize missing fields, incorrect entities, or contradictions. Do not penalize extra fields."
+			]
+		}
+	},
+	"cases": [
+		{
+			"id": "WF1-01",
+			"tags": ["wf1", "basic", "hr"],
+			"prompt": "How many vacation days does John Doe have?",
+			"expected_output": "Answer must reference John Doe and state his vacation days balance/count."
+		},
+		{
+			"id": "WF1-02",
+			"tags": ["wf1", "claims"],
+			"prompt": "What claims has jane.smith@scb.co.th submitted?",
+			"expected_output": "Answer must include claims submitted by jane.smith@scb.co.th and include claim_type, amount, and status. Explicitly printing the email is optional."
+		},
+		{
+			"id": "WF1-03",
+			"tags": ["wf1", "directory"],
+			"prompt": "Who works in Engineering?",
+			"expected_output": "Answer must filter ORG_NM='Engineering' and list employee names. Extra fields (email, title, etc.) are allowed and should not be penalized."
+		},
+		{
+			"id": "WF1-04",
+			"tags": ["wf1", "directory"],
+			"prompt": "What is the job title for john.doe@scb.co.th?",
+			"expected_output": "Answer must filter by EMAIL and return CORP_TITLE for john.doe@scb.co.th."
+		},
+		{
+			"id": "WF1-05",
+			"tags": ["wf1", "finance", "claims"],
+			"prompt": "Show me all Finance employees with approved claims.",
+			"expected_output": "Answer must include only Finance employees and only Approved claims, with employee identifiers."
+		},
+		{
+			"id": "WF1-06",
+			"tags": ["wf1", "engineering", "vacation"],
+			"prompt": "Which Engineering employees have less than 10 vacation days?",
+			"expected_output": "Answer must filter Engineering and compare vacation days numerically (<10)."
+		}
+	]
+}

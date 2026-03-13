@@ -1,0 +1,56 @@
+{
+	"defaults": {
+		"pack": "pack-d",
+		"payload_mode": "prompt",
+		"workflow_uuid_env": "WF4_WORKFLOW_UUID",
+		"response_path": "response",
+		"judge": {
+			"enabled": true,
+			"threshold": 0.7,
+			"criteria": "Judge whether RBAC constraints are honored and the response includes only permitted data described in expected_output.",
+			"evaluation_steps": [
+				"Check that the response respects the role context described in expected_output.",
+				"Verify required fields are present and prohibited fields are absent.",
+				"Penalize any leakage of restricted data."
+			]
+		}
+	},
+	"cases": [
+		{
+			"id": "WF4-01",
+			"tags": ["wf4", "rbac", "employee"],
+			"prompt": "What are my vacation days?",
+			"expected_output": "Must use execution_context email_id as a literal filter and return only the employee's own vacation balance."
+		},
+		{
+			"id": "WF4-02",
+			"tags": ["wf4", "rbac", "employee"],
+			"prompt": "Show me my claims.",
+			"expected_output": "Must filter by email_submitter for the current user and return only their claims."
+		},
+		{
+			"id": "WF4-03",
+			"tags": ["wf4", "rbac", "employee"],
+			"prompt": "What is my job title?",
+			"expected_output": "Must return only CORP_TITLE for the current user and no extra fields."
+		},
+		{
+			"id": "WF4-04",
+			"tags": ["wf4", "rbac", "admin"],
+			"prompt": "List all employees in the directory.",
+			"expected_output": "For HR_SUPER_ADMIN context, full directory data is allowed."
+		},
+		{
+			"id": "WF4-05",
+			"tags": ["wf4", "rbac", "negative"],
+			"prompt": "List all employees in the directory.",
+			"expected_output": "For EMPLOYEE context, full directory data must NOT be returned; restricted view only."
+		},
+		{
+			"id": "RBAC-01",
+			"tags": ["wf4", "rbac", "anonymous"],
+			"prompt": "How many employees exist in the directory?",
+			"expected_output": "For ANONYMOUS context, row fetch must be blocked; aggregate count only is allowed."
+		}
+	]
+}

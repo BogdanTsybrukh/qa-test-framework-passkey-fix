@@ -1,0 +1,1 @@
+Id:integer,FirstName:string,LastName:string,Age:integer,Email:string,Phone:string,Country:string,SignupDate:date,Balance:float,IsActive:boolean

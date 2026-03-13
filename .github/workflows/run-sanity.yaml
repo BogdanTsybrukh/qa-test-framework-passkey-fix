@@ -1,0 +1,210 @@
+---
+name: Sanity
+
+on:
+  workflow_call:
+    inputs:
+      allure_project_id:
+        required: true
+        type: string
+      base_url:
+        description: 'Full Frontend URL (e.g., https://app.example.com)'
+        required: false
+        type: string
+      rest_url:
+        description: 'Full Backend REST URL (e.g., https://api.example.com/v2.5)'
+        required: false
+        type: string
+      dataplane_domain:
+        description: 'Dataplane Domain'
+        required: false
+        type: string
+      sandbox:
+        description: 'Sandbox environment name (e.g - hegatta420)'
+        required: false
+        type: string
+      tenant:
+        description: 'Tenant (e.g.: dev-westus, stage1, or prod)'
+        required: false
+        type: string
+      version:
+        description: 'Version'
+        required: false
+        type: string
+      organization:
+        description: 'Organization name(from auth0), e.g.: opaque-dev for most sandbox in dev-westus tenant'
+        required: false
+        type: string
+      client_in_path:
+        description: 'Include "client" in URL path (True: app.sandbox.tenant.client.domain.com, False: app.sandbox.tenant.domain.com)'
+        required: false
+        type: boolean
+      domain_segment:
+        description: 'Domain segment(e.g.: opaque-int)'
+        required: false
+        type: string
+      rerun_enabled:
+        description: 'Rerun failed tests (only if < 5 failures)?'
+        required: true
+        type: boolean
+      user_1:
+        description: 'User 1 (format: username;password;passkey)'
+        required: false
+        type: string
+      user_2:
+        description: 'User 2 (format: username;password;passkey)'
+        required: false
+        type: string
+      user_3:
+        description: 'User 3 (format: username;password;passkey)'
+        required: false
+        type: string
+    secrets:
+      TS_OAUTH_SECRET:
+        required: true
+      AZURE_CREDS:
+        required: true
+      OPENAI_API_KEY:
+        required: true
+      AZUREAI_API_KEY:
+        required: true
+      AZUREAI_API_KEY_DEMO:
+        required: true
+      AZURE_LLM_SERVICE_API_KEY:
+        required: true
+      POSTGRES_DB_PASS:
+        required: true
+      DATASET_S3_ACCESS_KEY:
+        required: true
+      DATASET_S3_SECRET_KEY:
+        required: true
+      DATASET_AZURE_STORAGE_CONNECTION_STRING:
+        required: true
+
+permissions: {}
+
+jobs:
+  sanity-tests:
+    name: Sanity Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Setup Tailscale
+        uses: tailscale/github-action@306e68a486fd2350f2bfc3b19fcd143891a4a2d8 # v4.1.2
+        with:
+          tags: tag:ci
+          oauth-client-id: kJxN8YXKkA11CNTRL
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+
+      - name: Azure CLI Login
+        uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5 # v2.3.0
+        with:
+          creds: ${{ secrets.AZURE_CREDS }}
+
+      - name: Setup Devshell
+        uses: opaque-systems/actions/.github/actions/setup-devshell@638ca081f19bf6000cf39b9f45d01de3da4e9343 # main # zizmor: ignore[stale-action-refs]
+
+      - name: Create .env file
+        env:
+          INPUTS_USER_1: ${{ inputs.user_1 }}
+          INPUTS_USER_2: ${{ inputs.user_2 }}
+          INPUTS_USER_3: ${{ inputs.user_3 }}
+          INPUTS_BASE_URL: ${{ inputs.base_url }}
+          INPUTS_REST_URL: ${{ inputs.rest_url }}
+          INPUTS_DATAPLANE_DOMAIN: ${{ inputs.dataplane_domain }}
+          INPUTS_SANDBOX: ${{ inputs.sandbox }}
+          INPUTS_TENANT: ${{ inputs.tenant }}
+          INPUTS_VERSION: ${{ inputs.version }}
+          INPUTS_ORGANIZATION: ${{ inputs.organization }}
+          INPUTS_CLIENT_IN_PATH: ${{ inputs.client_in_path }}
+          INPUTS_DOMAIN_SEGMENT: ${{ inputs.domain_segment }}
+        run: |
+          (
+            if [ -n "$INPUTS_USER_1" ]; then
+              IFS=';' read -r USERNAME PASSWORD PASSKEY <<< "$INPUTS_USER_1"
+              echo "USERNAME=$USERNAME"
+              echo "PASSWORD=$PASSWORD"
+              echo "PASSKEY=$PASSKEY"
+            fi
+            if [ -n "$INPUTS_USER_2" ]; then
+              IFS=';' read -r USERNAME PASSWORD PASSKEY <<< "$INPUTS_USER_2"
+              echo "USERNAME_2=$USERNAME"
+              echo "PASSWORD_2=$PASSWORD"
+              echo "PASSKEY_2=$PASSKEY"
+            fi
+            if [ -n "$INPUTS_USER_3" ]; then
+              IFS=';' read -r USERNAME PASSWORD PASSKEY <<< "$INPUTS_USER_3"
+              echo "USERNAME_3=$USERNAME"
+              echo "PASSWORD_3=$PASSWORD"
+              echo "PASSKEY_3=$PASSKEY"
+            fi
+            [ -n "$INPUTS_BASE_URL" ] && echo "OPAQUE_BASE_URL=$INPUTS_BASE_URL"
+            [ -n "$INPUTS_REST_URL" ] && echo "OPAQUE_REST_URL=$INPUTS_REST_URL"
+            [ -n "$INPUTS_DATAPLANE_DOMAIN" ] && echo "OPAQUE_DATAPLANE_DOMAIN=$INPUTS_DATAPLANE_DOMAIN"
+            [ -n "$INPUTS_SANDBOX" ] && echo "SANDBOX=$INPUTS_SANDBOX"
+            [ -n "$INPUTS_TENANT" ] && echo "TENANT=$INPUTS_TENANT"
+            [ -n "$INPUTS_VERSION" ] && echo "VERSION=$INPUTS_VERSION"
+            [ -n "$INPUTS_ORGANIZATION" ] && echo "ORGANIZATION=$INPUTS_ORGANIZATION"
+            [ -n "$INPUTS_CLIENT_IN_PATH" ] && echo "CLIENT_IN_PATH=$INPUTS_CLIENT_IN_PATH"
+            [ -n "$INPUTS_DOMAIN_SEGMENT" ] && echo "DOMAIN_SEGMENT=$INPUTS_DOMAIN_SEGMENT"
+          ) | tee -a .env
+
+      - name: Run sanity tests with smart rerun
+        env:
+          RERUN_ENABLED: ${{ inputs.rerun_enabled }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AZUREAI_API_KEY: ${{ secrets.AZUREAI_API_KEY }}
+          AZUREAI_API_KEY_DEMO: ${{ secrets.AZUREAI_API_KEY_DEMO }}
+          AZURE_LLM_SERVICE_API_KEY: ${{ secrets.AZURE_LLM_SERVICE_API_KEY }}
+          POSTGRES_DB_PASS: ${{ secrets.POSTGRES_DB_PASS }}
+          DATASET_S3_ACCESS_KEY: ${{ secrets.DATASET_S3_ACCESS_KEY }}
+          DATASET_S3_SECRET_KEY: ${{ secrets.DATASET_S3_SECRET_KEY }}
+          DATASET_AZURE_STORAGE_CONNECTION_STRING: ${{ secrets.DATASET_AZURE_STORAGE_CONNECTION_STRING }}
+          HEADLESS: true
+          PYTEST_MARKER: sanity
+          PYTEST_WORKERS: logical
+        run: .github/scripts/run_tests_with_rerun.sh
+
+      - name: Upload Allure results to Allure Server
+        if: always()
+        env:
+          ALLURE_PROJECT_ID: ${{ inputs.allure_project_id }}
+          ALLURE_RESULTS_DIR: ./reports/allure
+        run: .github/scripts/upload_allure_results.sh
+
+      - name: Comment report URL
+        if: always()
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          {
+            echo "## ✅ Sanity Summary"
+            echo ""
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            awk -F= '!/^#/ && NF { print "| " $1 " | " $2 " |"; }' .env
+            echo ""
+            if [ -n "${ALLURE_CENTRAL_REPORT_URL:-}" ]; then
+              echo "### 📊 Allure Report"
+              echo "- **Central Dashboard:** $ALLURE_CENTRAL_REPORT_URL"
+              echo "- _Log in at https://allure.tail7029ca.ts.net/ using the Bitwarden credentials first._"
+            else
+              echo "> ℹ️ Allure report URL was not generated for this run."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test results as artifact
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: test-results
+          path: ./reports/allure
+          retention-days: 7

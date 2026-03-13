@@ -1,0 +1,11 @@
+---
+extends: default
+
+rules:
+  comments:
+    min-spaces-from-content: 1
+  truthy:
+    # The truthy rule is not relevant for GitHub Actions workflows,
+    # as the YAML syntax for it is a bit different from normal YAML
+    check-keys: false
+  line-length: disable
